@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">SoundEmoticonGenerator</string>
+    <string name="title_main">Sound Emoticon Generator</string>
+    <string name="btn_select_image">Select Picture</string>
+    <string name="btn_select_sound">Select Sound (MP3/MP4)</string>
+    <string name="sound_not_selected">No sound selected</string>
+    <string name="sound_selected">Sound selected!</string>
+    <string name="btn_share_emoticon">Share Emoticon (Pic + Sound)</string>
+    <string name="btn_share_sound_only">Share Sound via Email</string>
+    <string name="btn_save_to_downloads">Save MP3 to Downloads</string>
+    <string name="btn_go_to_video">Create Video Emoticon (MP4)</string>
+    <string name="title_video_creator">Video Emoticon Creator</string>
+    <string name="btn_generate_video">Generate and Save Video Emoticon</string>
+    <string name="btn_go_to_main">Other Features (Share/MP3)</string>
+    <string name="msg_generating_video">Generating video, please wait...</string>
+    <string name="msg_video_generated">Video Emoticon saved to Movies folder!</string>
+    <string name="hint_file_name">Enter file name (optional)</string>
+    <string name="hint_overlay_text">Text on image (optional)</string>
+    <string name="hint_start_time">Start (sec)</string>
+    <string name="hint_end_time">End (sec)</string>
+    <string name="msg_saved_to_downloads">File saved to Downloads!</string>
+    <string name="msg_error_saving">Error saving file</string>
+    <string name="msg_select_sound_first">Please select a sound file first</string>
+    <string name="msg_select_both">Please select both a picture and a sound file</string>
+    <string name="msg_select_sound_next">Now select a sound file!</string>
+    <string name="desc_preview">Emoticon preview</string>
+    <string name="share_subject">My Sound Emoticon</string>
+    <string name="share_body">Check out this picture and its accompanying sound!</string>
+    <string name="share_sound_subject">My Emoticon Sound</string>
+    <string name="share_sound_body">Listen to this sound emoticon audio!</string>
+    <string name="msg_error_sharing">Error during sharing</string>
+</resources>
