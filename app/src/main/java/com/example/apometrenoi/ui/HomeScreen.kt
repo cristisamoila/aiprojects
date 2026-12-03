@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.apometrenoi.R
 import com.example.apometrenoi.data.*
@@ -403,4 +404,31 @@ fun getNextMonthName(lastMonthStr: String?): String {
 
     val currentMonthIndex = java.util.Calendar.getInstance()[java.util.Calendar.MONTH]
     return targetList[currentMonthIndex]
+}
+
+@Preview(showBackground = true)
+@Composable
+fun HomeScreenPreview() {
+    MaterialTheme {
+        HomeScreen(
+            config = ApartmentConfig(
+                rooms = listOf(
+                    RoomConfig("Bucătărie", hasColdWater = true, hasHotWater = true),
+                    RoomConfig("Baie", hasColdWater = true, hasHotWater = true)
+                )
+            ),
+            latestRecord = MonthlyRecord(
+                month = "Iunie 2026",
+                readings = listOf(
+                    RoomReading("Bucătărie", MeterReading("120", "125"), MeterReading("80", "84")),
+                    RoomReading("Baie", MeterReading("210", "215"), MeterReading("140", "145"))
+                )
+            ),
+            existingMonths = listOf("Mai 2026", "Iunie 2026"),
+            onSaveRecord = {},
+            onUpdateRecord = { _, _ -> },
+            onNavigateToHistory = {},
+            onNavigateToChart = {}
+        )
+    }
 }

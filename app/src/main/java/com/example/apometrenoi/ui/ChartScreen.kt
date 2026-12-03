@@ -18,10 +18,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apometrenoi.R
+import com.example.apometrenoi.data.MeterReading
 import com.example.apometrenoi.data.MonthlyRecord
+import com.example.apometrenoi.data.RoomReading
 import java.util.Locale
 
 val ColdBlueColor = Color(0xFF2196F3)
@@ -331,3 +334,39 @@ data class MonthChartData(
     val coldConsumption: Double,
     val hotConsumption: Double
 )
+
+@Preview(showBackground = true)
+@Composable
+fun ChartScreenPreview() {
+    MaterialTheme {
+        ChartScreen(
+            history = listOf(
+                MonthlyRecord(
+                    month = "Mai 2026",
+                    readings = listOf(
+                        RoomReading("Bucătărie", MeterReading("110", "120"), MeterReading("75", "80")),
+                        RoomReading("Baie", MeterReading("200", "210"), MeterReading("130", "140"))
+                    ),
+                    year = 2026
+                ),
+                MonthlyRecord(
+                    month = "Iunie 2026",
+                    readings = listOf(
+                        RoomReading("Bucătărie", MeterReading("120", "125"), MeterReading("80", "84")),
+                        RoomReading("Baie", MeterReading("210", "215"), MeterReading("140", "145"))
+                    ),
+                    year = 2026
+                ),
+                MonthlyRecord(
+                    month = "Iulie 2026",
+                    readings = listOf(
+                        RoomReading("Bucătărie", MeterReading("125", "131"), MeterReading("84", "89")),
+                        RoomReading("Baie", MeterReading("215", "223"), MeterReading("145", "152"))
+                    ),
+                    year = 2026
+                )
+            ),
+            onBack = {}
+        )
+    }
+}

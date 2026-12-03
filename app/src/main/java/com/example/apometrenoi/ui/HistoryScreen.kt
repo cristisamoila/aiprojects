@@ -13,8 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.apometrenoi.R
+import com.example.apometrenoi.data.MeterReading
 import com.example.apometrenoi.data.MonthlyRecord
 import com.example.apometrenoi.data.RoomReading
 import java.util.Locale
@@ -166,6 +168,33 @@ fun WaterTypeHistory(
             fontWeight = FontWeight.Bold,
             color = color,
             modifier = Modifier.align(Alignment.End)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun HistoryScreenPreview() {
+    MaterialTheme {
+        HistoryScreen(
+            history = listOf(
+                MonthlyRecord(
+                    month = "Iulie 2026",
+                    readings = listOf(
+                        RoomReading("Bucătărie", MeterReading("125", "130"), MeterReading("84", "88")),
+                        RoomReading("Baie", MeterReading("215", "222"), MeterReading("145", "150"))
+                    )
+                ),
+                MonthlyRecord(
+                    month = "Iunie 2026",
+                    readings = listOf(
+                        RoomReading("Bucătărie", MeterReading("120", "125"), MeterReading("80", "84")),
+                        RoomReading("Baie", MeterReading("210", "215"), MeterReading("140", "145"))
+                    )
+                )
+            ),
+            onBack = {},
+            onEditRecord = {}
         )
     }
 }

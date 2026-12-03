@@ -16,12 +16,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apometrenoi.R
 import com.example.apometrenoi.data.ApartmentConfig
 import com.example.apometrenoi.data.FirebaseSyncManager
 import com.example.apometrenoi.data.MonthlyRecord
+import com.example.apometrenoi.data.RoomConfig
 import kotlinx.coroutines.launch
 
 @Composable
@@ -205,4 +207,19 @@ fun CloudSyncDialog(
             }
         }
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CloudSyncDialogPreview() {
+    MaterialTheme {
+        CloudSyncDialog(
+            currentConfig = ApartmentConfig(
+                rooms = listOf(RoomConfig("Bucătărie", hasColdWater = true, hasHotWater = true))
+            ),
+            currentHistory = emptyList(),
+            onDismiss = {},
+            onRestoredData = { _, _ -> }
+        )
+    }
 }

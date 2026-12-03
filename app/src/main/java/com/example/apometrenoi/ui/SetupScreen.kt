@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.apometrenoi.R
 import com.example.apometrenoi.data.ApartmentConfig
@@ -198,5 +199,16 @@ fun SetupScreen(
                 Text(stringResource(R.string.setup_reset_button))
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SetupScreenPreview() {
+    MaterialTheme {
+        SetupScreen(
+            onConfigSaved = {},
+            onSaveRequested = {}
+        )
     }
 }
