@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">Water Meters</string>
+
+    <!-- Setup Screen -->
+    <string name="setup_title">Setup Apartment</string>
+    <string name="setup_how_many_rooms">How many rooms have water meters?</string>
+    <string name="setup_num_rooms_label">Number of Rooms</string>
+    <string name="setup_start_button">Start Setup</string>
+    <string name="setup_room_step">Room %1$d of %2$d</string>
+    <string name="setup_room_name_label">Room Name</string>
+    <string name="setup_room_name_placeholder">e.g. Kitchen, Bathroom, WC</string>
+    <string name="setup_meters_question">Which meters are in this room?</string>
+    <string name="setup_has_cold">Has Cold Water Meter</string>
+    <string name="setup_has_hot">Has Hot Water Meter</string>
+    <string name="setup_next_room">Next Room</string>
+    <string name="setup_finish_room">Finish Entry</string>
+    <string name="setup_summary_title">Summary of Rooms</string>
+    <string name="setup_tracking_prefix">Tracking: </string>
+    <string name="setup_cold_label">Cold </string>
+    <string name="setup_hot_label">Hot</string>
+    <string name="setup_save_button">Save Apartment &amp; Go to Readings</string>
+    <string name="setup_reset_button">Reset All and Start Over</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Enter Readings</string>
+    <string name="home_month_label">Month Name</string>
+    <string name="home_month_placeholder">e.g. February 2025</string>
+    <string name="home_cold_index">Cold Water Index</string>
+    <string name="home_hot_index">Hot Water Index</string>
+    <string name="home_old_label">Old</string>
+    <string name="home_new_label">New</string>
+    <string name="home_save_readings">Save All Readings</string>
+    <string name="home_view_history">View History</string>
+    <string name="home_total_cold">Total Cold Water: %1$s mc</string>
+    <string name="home_total_hot">Total Hot Water: %1$s mc</string>
+    <string name="home_save_success">Saved successfully for %1$s</string>
+    <string name="home_overwrite_title">Overwrite Entry?</string>
+    <string name="home_overwrite_message">An entry for %1$s already exists. Do you want to replace it?</string>
+    <string name="home_overwrite_confirm">Replace</string>
+    <string name="home_overwrite_cancel">Cancel</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Consumption History</string>
+    <string name="history_back">Back</string>
+    <string name="history_empty">No history available yet.</string>
+    <string name="history_cold_format">  Cold: %1$s -&gt; %2$s (Cons: %3$s)</string>
+    <string name="history_hot_format">  Hot: %1$s -&gt; %2$s (Cons: %3$s)</string>
+    <string name="history_rename_title">Rename Month</string>
+    <string name="history_rename_label">New Month Name</string>
+    <string name="history_rename_confirm">Rename</string>
+
+    <!-- Voice Input -->
+    <string name="voice_input_prompt">Say the reading index&#8230;</string>
+    <string name="voice_input_not_supported">Speech recognition is not available on this device.</string>
+    <string name="voice_input_content_description">Voice input for index</string>
+    <string name="voice_permission_denied">Microphone permission is required for voice input.</string>
+
+    <!-- Chart Screen -->
+    <string name="home_year_label">Year</string>
+    <string name="home_view_chart">See Chart History</string>
+    <string name="chart_title">Consumption Chart</string>
+    <string name="chart_cold_water">Cold Water</string>
+    <string name="chart_hot_water">Hot Water</string>
+    <string name="chart_no_data">No history data available for chart.</string>
+    <string name="chart_all_years">All Years</string>
+    <string name="chart_year_filter">Year %1$d</string>
+
+    <!-- Cloud Sync -->
+    <string name="cloud_sync_title">Firebase Cloud Backup</string>
+    <string name="cloud_sync_connecting">Connecting to Cloud&#8230;</string>
+    <string name="cloud_your_code_label">Your Device Backup Code:</string>
+    <string name="cloud_code_copied">Backup Code copied to clipboard!</string>
+    <string name="cloud_sync_success">Synced automatically with Cloud Database</string>
+    <string name="cloud_restore_section_title">Restore Data from Another Device</string>
+    <string name="cloud_restore_code_label">Enter 6-Character Backup Code</string>
+    <string name="cloud_restore_button">Load Data from Cloud</string>
+    <string name="cloud_restore_success">Data loaded successfully from Cloud!</string>
+    <string name="cloud_restore_failed">Backup Code not found or error loading data.</string>
+</resources>

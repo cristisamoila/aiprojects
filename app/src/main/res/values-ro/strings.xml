@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">Apometre Noi</string>
+
+    <!-- Setup Screen -->
+    <string name="setup_title">Configurare Apartament</string>
+    <string name="setup_how_many_rooms">Câte camere au apometre?</string>
+    <string name="setup_num_rooms_label">Numărul de camere</string>
+    <string name="setup_start_button">Începe Configurarea</string>
+    <string name="setup_room_step">Camera %1$d din %2$d</string>
+    <string name="setup_room_name_label">Nume Cameră</string>
+    <string name="setup_room_name_placeholder">ex. Bucătărie, Baie, WC</string>
+    <string name="setup_meters_question">Ce apometre sunt în această cameră?</string>
+    <string name="setup_has_cold">Are Apometru Apă Rece</string>
+    <string name="setup_has_hot">Are Apometru Apă Caldă</string>
+    <string name="setup_next_room">Camera Următoare</string>
+    <string name="setup_finish_room">Finalizează Introducerea</string>
+    <string name="setup_summary_title">Sumar Camere</string>
+    <string name="setup_tracking_prefix">Monitorizează: </string>
+    <string name="setup_cold_label">Rece </string>
+    <string name="setup_hot_label">Caldă</string>
+    <string name="setup_save_button">Salvează Apartamentul și Mergi la Citiri</string>
+    <string name="setup_reset_button">Resetează Tot și Începe de la Capăt</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Introdu Citirile</string>
+    <string name="home_month_label">Numele Lunii</string>
+    <string name="home_month_placeholder">ex. Februarie 2025</string>
+    <string name="home_cold_index">Index Apă Rece</string>
+    <string name="home_hot_index">Index Apă Caldă</string>
+    <string name="home_old_label">Vechi</string>
+    <string name="home_new_label">Nou</string>
+    <string name="home_save_readings">Salvează Toate Citirile</string>
+    <string name="home_view_history">Vezi Istoricul</string>
+    <string name="home_total_cold">Total Apă Rece: %1$s mc</string>
+    <string name="home_total_hot">Total Apă Caldă: %1$s mc</string>
+    <string name="home_save_success">Salvat cu succes pentru %1$s</string>
+    <string name="home_overwrite_title">Suprascrie Intrarea?</string>
+    <string name="home_overwrite_message">O intrare pentru %1$s există deja. Doriți să o înlocuiți?</string>
+    <string name="home_overwrite_confirm">Înlocuiește</string>
+    <string name="home_overwrite_cancel">Anulează</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Istoric Consum</string>
+    <string name="history_back">Înapoi</string>
+    <string name="history_empty">Nu există istoric disponibil.</string>
+    <string name="history_cold_format">  Rece: %1$s -&gt; %2$s (Consum: %3$s)</string>
+    <string name="history_hot_format">  Caldă: %1$s -&gt; %2$s (Consum: %3$s)</string>
+    <string name="history_rename_title">Redenumește Luna</string>
+    <string name="history_rename_label">Nume Nou Lună</string>
+    <string name="history_rename_confirm">Redenumește</string>
+
+    <!-- Voice Input -->
+    <string name="voice_input_prompt">Rostește valoarea indexului&#8230;</string>
+    <string name="voice_input_not_supported">Recunoașterea vocală nu este disponibilă pe acest dispozitiv.</string>
+    <string name="voice_input_content_description">Introducere vocală pentru index</string>
+    <string name="voice_permission_denied">Permisiunea pentru microfon este necesară pentru introducerea vocală.</string>
+
+    <!-- Chart Screen -->
+    <string name="home_year_label">Anul</string>
+    <string name="home_view_chart">Vezi Grafic Istoric</string>
+    <string name="chart_title">Grafic Consum</string>
+    <string name="chart_cold_water">Apă Rece</string>
+    <string name="chart_hot_water">Apă Caldă</string>
+    <string name="chart_no_data">Nu există date în istoric pentru grafic.</string>
+    <string name="chart_all_years">Toți Anii</string>
+    <string name="chart_year_filter">Anul %1$d</string>
+
+    <!-- Cloud Sync -->
+    <string name="cloud_sync_title">Sincronizare Cloud Firebase</string>
+    <string name="cloud_sync_connecting">Se conectează la Cloud&#8230;</string>
+    <string name="cloud_your_code_label">Codul Tău de Salvat în Cloud:</string>
+    <string name="cloud_code_copied">Codul a fost copiat în clipboard!</string>
+    <string name="cloud_sync_success">Sincronizat automat cu Baza de Date Cloud</string>
+    <string name="cloud_restore_section_title">Încarcă Date de pe Alt Dispozitiv</string>
+    <string name="cloud_restore_code_label">Introdu Codul de 6 Caractere</string>
+    <string name="cloud_restore_button">Încarcă Datele din Cloud</string>
+    <string name="cloud_restore_success">Datele au fost încărcate cu succes din Cloud!</string>
+    <string name="cloud_restore_failed">Codul nu a fost găsit sau a apărut o eroare.</string>
+</resources>
