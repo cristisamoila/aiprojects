@@ -58,6 +58,18 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // Navigation Buttons
+        findViewById<Button>(R.id.btn_nav_generate_image).setOnClickListener {
+            val intent = Intent(this, GenerateImageActivity::class.java)
+            startActivity(intent)
+        }
+
+        findViewById<Button>(R.id.btn_nav_generate_video).setOnClickListener {
+            val intent = Intent(this, VideoEmoticonActivity::class.java)
+            startActivity(intent)
+        }
+
+        // Direct Share (Pic + Audio) controls
         ivPreview = findViewById(R.id.iv_preview)
         tvSoundStatus = findViewById(R.id.tv_sound_status)
         btnShareEmoticon = findViewById(R.id.btn_share_emoticon)

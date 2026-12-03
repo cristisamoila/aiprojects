@@ -19,43 +19,6 @@
             android:textStyle="bold"
             android:layout_marginBottom="24dp"/>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Descrie imaginea (Nana Banana 2)"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/et_ai_prompt"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textMultiLine"
-                android:minLines="2" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <Button
-            android:id="@+id/btn_generate_ai_image"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Generează Imagine AI"
-            android:backgroundTint="@color/purple_200" />
-
-        <ProgressBar
-            android:id="@+id/pb_ai_image"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginTop="8dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="SAU"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
-            android:textStyle="bold" />
-
         <Button
             android:id="@+id/btn_video_select_image"
             android:layout_width="match_parent"
@@ -162,20 +125,28 @@
             android:text="@string/btn_generate_video"
             android:backgroundTint="@color/purple_500" />
 
-        <Button
-            android:id="@+id/btn_go_to_main"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/btn_go_to_main"
-            android:backgroundTint="@color/teal_700" />
-
         <ProgressBar
             android:id="@+id/pb_generating"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btn_share_video"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/btn_share_video"
+            android:backgroundTint="@color/teal_700" />
+
+        <Button
+            android:id="@+id/btn_back_to_home"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/btn_back_to_home"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
     </LinearLayout>
 </ScrollView>

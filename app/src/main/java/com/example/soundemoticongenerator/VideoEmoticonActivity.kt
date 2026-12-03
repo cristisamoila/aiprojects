@@ -1,10 +1,10 @@
 package com.example.soundemoticongenerator
 
 import android.content.ContentValues
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
@@ -23,7 +23,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
+import androidx.core.content.FileProvider
 import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -37,12 +37,7 @@ import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
-import com.google.ai.client.generativeai.GenerativeModel
-import com.google.ai.client.generativeai.type.content
 import com.google.common.collect.ImmutableList
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 
@@ -50,6 +45,7 @@ class VideoEmoticonActivity : AppCompatActivity() {
 
     private var imageUri: Uri? = null
     private var soundUri: Uri? = null
+    private var lastGeneratedVideoFile: File? = null
 
     private lateinit var ivPreview: ImageView
     private lateinit var tvSoundStatus: TextView
@@ -57,13 +53,10 @@ class VideoEmoticonActivity : AppCompatActivity() {
     private lateinit var etOverlayText: android.widget.EditText
     private lateinit var etStartTime: android.widget.EditText
     private lateinit var etEndTime: android.widget.EditText
-    private lateinit var etAiPrompt: android.widget.EditText
-    private lateinit var btnGenerateAiImage: Button
-    private lateinit var pbAiImage: ProgressBar
     private lateinit var progressBar: ProgressBar
     private lateinit var btnGenerate: Button
-
-    private val apiKey = "AIzaSyCgmBCez7OaKNeUSYq3JjMRb74ZAso2wS0" // Pune cheia ta Gemini aici
+    private lateinit var btnShareVideo: Button
+    private lateinit var btnBackToHome: Button
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
@@ -89,18 +82,19 @@ class VideoEmoticonActivity : AppCompatActivity() {
         etOverlayText = findViewById(R.id.et_overlay_text)
         etStartTime = findViewById(R.id.et_start_time)
         etEndTime = findViewById(R.id.et_end_time)
-        etAiPrompt = findViewById(R.id.et_ai_prompt)
-        btnGenerateAiImage = findViewById(R.id.btn_generate_ai_image)
-        pbAiImage = findViewById(R.id.pb_ai_image)
         progressBar = findViewById(R.id.pb_generating)
         btnGenerate = findViewById(R.id.btn_generate_video)
+        btnShareVideo = findViewById(R.id.btn_share_video)
+        btnBackToHome = findViewById(R.id.btn_back_to_home)
 
-        btnGenerateAiImage.setOnClickListener {
-            val prompt = etAiPrompt.text.toString().trim()
-            if (prompt.isNotEmpty()) {
-                generateAiImage(prompt)
-            } else {
-                Toast.makeText(this, "Te rugăm să descrii imaginea", Toast.LENGTH_SHORT).show()
+        // Check if an image URI was passed from GenerateImageActivity
+        intent.getStringExtra("EXTRA_IMAGE_URI")?.let { uriString ->
+            try {
+                val passedUri = Uri.parse(uriString)
+                imageUri = passedUri
+                ivPreview.setImageURI(passedUri)
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
 
@@ -120,127 +114,16 @@ class VideoEmoticonActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<Button>(R.id.btn_go_to_main).setOnClickListener {
-            val intent = android.content.Intent(this, MainActivity::class.java)
-            startActivity(intent)
-        }
-    }
-
-    private fun generateAiImage(prompt: String) {
-        if (apiKey == "YOUR_GEMINI_API_KEY_HERE") {
-            Toast.makeText(this, "Te rugăm să introduci cheia API Gemini în cod!", Toast.LENGTH_LONG).show()
-            return
-        }
-
-        pbAiImage.visibility = View.VISIBLE
-        btnGenerateAiImage.isEnabled = false
-
-        lifecycleScope.launch {
-            try {
-                // Manually listing models via REST API since the Android SDK doesn't have listModels()
-                withContext(Dispatchers.IO) {
-                    try {
-                        val url = java.net.URL("https://generativelanguage.googleapis.com/v1beta/models?key=$apiKey")
-                        val connection = url.openConnection() as java.net.HttpURLConnection
-                        connection.requestMethod = "GET"
-                        val responseCode = connection.responseCode
-                        if (responseCode == 200) {
-                            val result = connection.inputStream.bufferedReader().use { it.readText() }
-                            android.util.Log.d("VideoGen", "Available Models: $result")
-                        } else {
-                            android.util.Log.e("VideoGen", "Failed to list models, code: $responseCode")
-                        }
-                    } catch (e: Exception) {
-                        android.util.Log.e("VideoGen", "Error listing models via REST: ${e.message}")
-                    }
-                }
-
-                val generativeModel = GenerativeModel(
-                    modelName = "gemini-1.5-flash",
-                    apiKey = apiKey
-                )
-
-                val response = withContext(Dispatchers.IO) {
-                    generativeModel.generateContent(content {
-                        text("Extract exactly 3 keywords in English, separated by comma, for this image prompt: $prompt. Return ONLY the 3 keywords, no other text.")
-                    })
-                }
-
-                val rawText = response.text?.trim() ?: "nature,cool,beauty"
-                val keywords = rawText.filter { it.isLetter() || it == ',' }.replace(" ", "")
-                
-                android.util.Log.d("VideoGen", "Prompt: $prompt -> Keywords: $keywords")
-                
-                val imageUrl = "https://loremflickr.com/1080/1350/$keywords"
-
-                downloadAndDisplayImage(imageUrl)
-
-            } catch (e: Exception) {
-                android.util.Log.e("VideoGen", "AI API error", e)
-                withContext(Dispatchers.Main) {
-                    pbAiImage.visibility = View.GONE
-                    btnGenerateAiImage.isEnabled = true
-                    Toast.makeText(this@VideoEmoticonActivity, "Eroare Gemini: ${e.message}", Toast.LENGTH_LONG).show()
-                }
+        btnShareVideo.setOnClickListener {
+            if (lastGeneratedVideoFile != null && lastGeneratedVideoFile!!.exists()) {
+                shareVideoFile(lastGeneratedVideoFile!!)
+            } else {
+                Toast.makeText(this, "Te rugăm să generezi un video mai întâi!", Toast.LENGTH_SHORT).show()
             }
         }
-    }
 
-    private fun downloadAndDisplayImage(imageUrl: String) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val url = java.net.URL(imageUrl)
-                val connection = url.openConnection() as java.net.HttpURLConnection
-                connection.apply {
-                    connectTimeout = 15000
-                    readTimeout = 15000
-                    instanceFollowRedirects = true
-                    doInput = true
-                    connect()
-                }
-                
-                val responseCode = connection.responseCode
-                if (responseCode !in 200..299) {
-                    throw Exception("Server HTTP Error: $responseCode")
-                }
-                
-                val inputStream = connection.inputStream
-                val bitmap = android.graphics.BitmapFactory.decodeStream(inputStream)
-                
-                withContext(Dispatchers.Main) {
-                    pbAiImage.visibility = View.GONE
-                    btnGenerateAiImage.isEnabled = true
-                    if (bitmap != null) {
-                        imageUri = saveBitmapToLocalFile(bitmap)
-                        ivPreview.setImageBitmap(bitmap)
-                        Toast.makeText(this@VideoEmoticonActivity, "Imagine AI generată cu succes!", Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(this@VideoEmoticonActivity, "Eroare la procesarea datelor imaginii", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            } catch (e: Exception) {
-                android.util.Log.e("VideoGen", "Download error", e)
-                withContext(Dispatchers.Main) {
-                    pbAiImage.visibility = View.GONE
-                    btnGenerateAiImage.isEnabled = true
-                    Toast.makeText(this@VideoEmoticonActivity, "Eroare descărcare: ${e.message}", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
-
-    private fun saveBitmapToLocalFile(bitmap: Bitmap): Uri? {
-        val outputDir = File(cacheDir, "ai_images")
-        if (!outputDir.exists()) outputDir.mkdirs()
-        val file = File(outputDir, "generated_${System.currentTimeMillis()}.png")
-        return try {
-            FileOutputStream(file).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-            }
-            Uri.fromFile(file)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
+        btnBackToHome.setOnClickListener {
+            finish()
         }
     }
 
@@ -252,7 +135,7 @@ class VideoEmoticonActivity : AppCompatActivity() {
 
         val outputDir = File(cacheDir, "video_gen")
         if (!outputDir.exists()) outputDir.mkdirs()
-        val outputFile = File(outputDir, "output_emoticon.mp4")
+        val outputFile = File(outputDir, "output_emoticon_${System.currentTimeMillis()}.mp4")
         if (outputFile.exists()) outputFile.delete()
 
         val tempImageFile = copyUriToLocalFile(imageUri!!, "temp_image.png", outputDir)
@@ -275,18 +158,18 @@ class VideoEmoticonActivity : AppCompatActivity() {
             val totalAudioDurationMs = getAudioDuration(Uri.fromFile(tempSoundFile))
             val startTimeSec = etStartTime.text.toString().toDoubleOrNull() ?: 0.0
             val endTimeSec = etEndTime.text.toString().toDoubleOrNull() ?: (totalAudioDurationMs / 1000.0)
-            
+
             val startTimeMs = (startTimeSec * 1000).toLong()
             val endTimeMs = (endTimeSec * 1000).toLong().coerceAtMost(totalAudioDurationMs)
             val clippedDurationMs = (endTimeMs - startTimeMs).coerceAtLeast(100)
             val durationUs = clippedDurationMs * 1000
-            
+
             val imageMediaItem = MediaItem.Builder()
                 .setUri(Uri.fromFile(tempImageFile))
                 .setImageDurationMs(clippedDurationMs)
                 .setMimeType(MimeTypes.IMAGE_JPEG)
                 .build()
-            
+
             val effects = mutableListOf<Effect>()
             val overlayText = etOverlayText.text.toString().trim()
             if (overlayText.isNotEmpty()) {
@@ -315,7 +198,7 @@ class VideoEmoticonActivity : AppCompatActivity() {
                 .setFrameRate(24)
                 .setEffects(Effects(ImmutableList.of(), ImmutableList.copyOf(effects)))
                 .build()
-            
+
             val audioMediaItem = MediaItem.Builder()
                 .setUri(Uri.fromFile(tempSoundFile))
                 .setClippingConfiguration(MediaItem.ClippingConfiguration.Builder()
@@ -323,7 +206,7 @@ class VideoEmoticonActivity : AppCompatActivity() {
                     .setEndPositionMs(endTimeMs)
                     .build())
                 .build()
-            
+
             val audioEditedItem = EditedMediaItem.Builder(audioMediaItem).setDurationUs(durationUs).build()
             val composition = Composition.Builder(EditedMediaItemSequence(videoEditedItem), EditedMediaItemSequence(audioEditedItem)).build()
 
@@ -335,6 +218,7 @@ class VideoEmoticonActivity : AppCompatActivity() {
                         runOnUiThread {
                             progressBar.visibility = View.GONE
                             btnGenerate.isEnabled = true
+                            lastGeneratedVideoFile = outputFile
                             saveVideoToDownloads(outputFile)
                         }
                     }
@@ -355,6 +239,24 @@ class VideoEmoticonActivity : AppCompatActivity() {
         }
     }
 
+    private fun shareVideoFile(videoFile: File) {
+        try {
+            val authority = "com.example.soundemoticongenerator.fileprovider"
+            val videoContentUri = FileProvider.getUriForFile(this, authority, videoFile)
+
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "video/mp4"
+                putExtra(Intent.EXTRA_SUBJECT, "Sound Emoticon Video")
+                putExtra(Intent.EXTRA_STREAM, videoContentUri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(shareIntent, "Share Video"))
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(this, "Eroare la distribuirea videoclipului: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun copyUriToLocalFile(uri: Uri, fileName: String, outputDir: File): File? {
         return try {
             val destFile = File(outputDir, fileName)
@@ -371,9 +273,8 @@ class VideoEmoticonActivity : AppCompatActivity() {
 
     private fun createWrappedTextBitmap(text: String, imageWidth: Int, imageHeight: Int): Bitmap? {
         return try {
-            // Text size is ~8% of image width, but at least 40px
             val calculatedTextSize = (imageWidth * 0.08f).coerceAtLeast(40f)
-            
+
             val paint = TextPaint().apply {
                 color = Color.WHITE
                 isAntiAlias = true
@@ -381,22 +282,19 @@ class VideoEmoticonActivity : AppCompatActivity() {
                 setShadowLayer(calculatedTextSize * 0.06f, 2f, 2f, Color.BLACK)
                 typeface = android.graphics.Typeface.DEFAULT_BOLD
             }
-            
-            // Allow text to take up to 90% of image width
+
             val wrapWidth = (imageWidth * 0.9f).toInt()
-            
+
             val staticLayout = StaticLayout.Builder.obtain(text, 0, text.length, paint, wrapWidth)
                 .setAlignment(Layout.Alignment.ALIGN_CENTER)
                 .build()
-                
-            // Create a transparent bitmap that matches image dimensions
+
             val bitmap = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            
-            // Position text at the bottom with 5% padding
+
             val xTranslate = (imageWidth - wrapWidth) / 2f
             val yTranslate = imageHeight - staticLayout.height - (imageHeight * 0.05f)
-            
+
             canvas.save()
             canvas.translate(xTranslate, yTranslate)
             staticLayout.draw(canvas)

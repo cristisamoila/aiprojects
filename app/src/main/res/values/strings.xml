@@ -1,15 +1,27 @@
 <resources>
     <string name="app_name">SoundEmoticonGenerator</string>
-    <string name="title_main">Sound Emoticon Generator</string>
+    <string name="title_main">Sound Emoticon Studio</string>
+    <string name="subtitle_home">Choose a feature to create or share your sound emoticons</string>
+    <string name="title_image_generator">AI Image Generator</string>
+    <string name="title_video_creator">Video Emoticon Creator</string>
+
+    <string name="btn_nav_generate_image">🎨 Generate AI Image</string>
+    <string name="btn_nav_generate_video">🎬 Generate Video Emoticon</string>
+    <string name="btn_nav_save_mp3">🎵 Save Audio to Downloads</string>
+    <string name="btn_back_to_home">🏠 Back to Home</string>
+
     <string name="btn_select_image">Select Picture</string>
     <string name="btn_select_sound">Select Sound (MP3/MP4)</string>
     <string name="sound_not_selected">No sound selected</string>
     <string name="sound_selected">Sound selected!</string>
     <string name="btn_share_emoticon">Share Emoticon (Pic + Sound)</string>
+    <string name="btn_share_image">Share Image</string>
+    <string name="btn_share_video">Share Video</string>
+    <string name="btn_save_image">Save Image to Downloads</string>
+    <string name="btn_use_in_video">Use Image in Video Emoticon</string>
     <string name="btn_share_sound_only">Share Sound via Email</string>
     <string name="btn_save_to_downloads">Save MP3 to Downloads</string>
     <string name="btn_go_to_video">Create Video Emoticon (MP4)</string>
-    <string name="title_video_creator">Video Emoticon Creator</string>
     <string name="btn_generate_video">Generate and Save Video Emoticon</string>
     <string name="btn_go_to_main">Other Features (Share/MP3)</string>
     <string name="msg_generating_video">Generating video, please wait...</string>
