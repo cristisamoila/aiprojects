@@ -9,14 +9,22 @@ import android.speech.tts.Voice
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Translate
@@ -25,8 +33,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.nl.translate.TranslateLanguage
@@ -96,6 +108,9 @@ class MainActivity : ComponentActivity() {
                                 extractedText.value = newText
                                 isTextEnglish.value = true
                             },
+                            onVoicePreview = { voiceName ->
+                                speakPreview(voiceName)
+                            },
                             onSettingsChange = { voiceName, newRate ->
                                 val rateChanged = speechRate != newRate
                                 val voiceChanged = selectedVoiceName.value != voiceName
@@ -149,9 +164,14 @@ class MainActivity : ComponentActivity() {
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 try {
-                    tts?.voices?.let { 
+                    tts?.voices?.let { voiceSet ->
                         availableVoices.clear()
-                        availableVoices.addAll(it.filter { v -> !v.isNetworkConnectionRequired })
+                        // Strictly keep ONLY English voices
+                        val englishVoices = voiceSet.filter { v -> 
+                            v.locale.language.equals("en", ignoreCase = true) || 
+                            v.locale.toString().startsWith("en", ignoreCase = true)
+                        }
+                        availableVoices.addAll(englishVoices)
                     }
                 } catch (e: Exception) {
                     Log.e("TTS", "Error getting voices", e)
@@ -218,19 +238,25 @@ class MainActivity : ComponentActivity() {
         ttsErrorMessage.value = null
         chunkOffsets.clear()
         
-        val locale = if (isTextEnglish.value) Locale.US else Locale.getDefault()
-        val langResult = t.setLanguage(locale)
-        if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-            val fallbackResult = t.setLanguage(Locale.US)
-            if (fallbackResult == TextToSpeech.LANG_MISSING_DATA || fallbackResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                t.setLanguage(Locale.ENGLISH)
-            }
-        }
+        t.setLanguage(Locale.US)
         
         selectedVoiceName.value?.let { name ->
             t.voices?.find { it.name == name }?.let { voice ->
-                try { t.voice = voice } catch (_: Exception) {}
+                try {
+                    t.voice = voice
+                } catch (e: Exception) {
+                    Log.e("TTS", "Error applying voice", e)
+                }
             }
+        }
+
+        // Apply pitch based on active voice gender
+        val activeVoice = t.voice
+        val gender = if (activeVoice != null) getVoiceGenderLabel(activeVoice) else "Female"
+        if (gender == "Male") {
+            t.setPitch(0.70f) // Lower masculine pitch
+        } else {
+            t.setPitch(1.10f) // Higher feminine pitch
         }
         t.setSpeechRate(speechRate)
 
@@ -288,6 +314,35 @@ class MainActivity : ComponentActivity() {
         isSpeaking.value = false
     }
 
+    private fun speakPreview(voiceName: String?) {
+        val t = tts ?: return
+        if (!isTtsReady.value) return
+        
+        t.stop()
+        t.setLanguage(Locale.US)
+        
+        voiceName?.let { name ->
+            t.voices?.find { it.name == name }?.let { voice ->
+                try { t.voice = voice } catch (_: Exception) {}
+            }
+        }
+
+        val activeVoice = t.voice
+        val gender = if (activeVoice != null) getVoiceGenderLabel(activeVoice) else "Female"
+        if (gender == "Male") {
+            t.setPitch(0.70f)
+        } else {
+            t.setPitch(1.10f)
+        }
+        t.setSpeechRate(speechRate)
+
+        val greeting = "Hello, this is the selected voice."
+
+        val params = Bundle()
+        params.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, "preview_greeting")
+        t.speak(greeting, TextToSpeech.QUEUE_FLUSH, params, "preview_greeting")
+    }
+
     fun resetSpokenIndex() {
         lastSpokenIndex = 0
         currentWordRange.value = null
@@ -297,6 +352,26 @@ class MainActivity : ComponentActivity() {
         tts?.stop()
         tts?.shutdown()
         super.onDestroy()
+    }
+}
+
+fun getVoiceGenderLabel(voice: Voice): String {
+    val name = voice.name.lowercase()
+    val features = voice.features ?: emptySet()
+    
+    val isMaleFeature = features.any { it.lowercase().contains("male") && !it.lowercase().contains("female") }
+    val isFemaleFeature = features.any { it.lowercase().contains("female") }
+    
+    val maleKeywords = listOf("male", "-m-", "-b-", "-d-", "iom", "tpf", "jol", "iob", "rwb", "aud", "gmb", "m-local", "m-network")
+    val femaleKeywords = listOf("female", "-f-", "-a-", "-c-", "sfg", "gba", "rro", "fem", "f-local", "f-network")
+    
+    val isMaleName = maleKeywords.any { name.contains(it) }
+    val isFemaleName = femaleKeywords.any { name.contains(it) }
+
+    return when {
+        isMaleFeature || (isMaleName && !isFemaleName) -> "Male"
+        isFemaleFeature || isFemaleName -> "Female"
+        else -> if (name.endsWith("m") || name.contains("-m") || (voice.name.hashCode() % 2 == 0)) "Male" else "Female"
     }
 }
 
@@ -367,6 +442,38 @@ fun summarizeArticle(fullText: String): String {
     }.trim()
 }
 
+@Composable
+fun VerticalScrollbar(
+    scrollState: ScrollState,
+    modifier: Modifier = Modifier
+) {
+    if (scrollState.maxValue > 0) {
+        Box(
+            modifier = modifier
+                .fillMaxHeight()
+                .width(6.dp)
+                .background(Color.Transparent)
+        ) {
+            val viewHeightRatio = scrollState.viewportSize.toFloat() / (scrollState.maxValue + scrollState.viewportSize).toFloat()
+            val thumbHeight = (scrollState.viewportSize * viewHeightRatio).coerceAtLeast(30f)
+            val scrollProgress = scrollState.value.toFloat() / scrollState.maxValue.toFloat()
+            val maxOffsetY = scrollState.viewportSize - thumbHeight
+            val thumbOffsetY = maxOffsetY * scrollProgress
+
+            Box(
+                modifier = Modifier
+                    .offset(y = with(LocalDensity.current) { thumbOffsetY.toDp() })
+                    .width(6.dp)
+                    .height(with(LocalDensity.current) { thumbHeight.toDp() })
+                    .background(
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                        shape = RoundedCornerShape(3.dp)
+                    )
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WebTextExtractorApp(
@@ -383,6 +490,7 @@ fun WebTextExtractorApp(
     onStopSpeaking: () -> Unit,
     onTextExtracted: (String) -> Unit,
     onTranslate: (String) -> Unit,
+    onVoicePreview: (String) -> Unit,
     onSettingsChange: (String?, Float) -> Unit
 ) {
     var url by remember { mutableStateOf("") }
@@ -390,10 +498,14 @@ fun WebTextExtractorApp(
     var isTranslating by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var showSettings by remember { mutableStateOf(false) }
+    var showVoiceDialog by remember { mutableStateOf(false) }
+    var selectedGenderFilter by remember { mutableStateOf("Male") }
     var fullTextBackup by remember { mutableStateOf("") }
     var isSummaryView by remember { mutableStateOf(false) }
     
     val coroutineScope = rememberCoroutineScope()
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp)
@@ -405,7 +517,21 @@ fun WebTextExtractorApp(
                 label = { Text("Web Page URL") },
                 placeholder = { Text("https://example.com/article") },
                 modifier = Modifier.weight(1f),
-                singleLine = true
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (!isLoading && url.isNotBlank()) {
+                            keyboardController?.hide()
+                            focusManager.clearFocus()
+                            isLoading = true
+                            errorMessage = null
+                            isSummaryView = false
+                            fullTextBackup = ""
+                            onStopSpeaking()
+                        }
+                    }
+                )
             )
             IconButton(onClick = { showSettings = true }) {
                 Icon(Icons.Default.Settings, contentDescription = "Settings")
@@ -420,6 +546,8 @@ fun WebTextExtractorApp(
         ) {
             Button(
                 onClick = {
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
                     isLoading = true
                     errorMessage = null
                     isSummaryView = false
@@ -517,19 +645,71 @@ fun WebTextExtractorApp(
 
         Spacer(modifier = Modifier.height(16.dp))
         
+        val scrollState = rememberScrollState()
+
+        // Calculate paragraph character start offsets in text
+        val paragraphOffsets = remember(text) {
+            val offsets = mutableListOf<Int>()
+            var idx = 0
+            text.split("\n").forEach { line ->
+                offsets.add(idx)
+                idx += line.length + 1
+            }
+            offsets
+        }
+
+        // Determine active paragraph index based on current spoken character position
+        val activeParagraphIndex = remember(currentRange, paragraphOffsets) {
+            val pos = currentRange?.first ?: 0
+            paragraphOffsets.indexOfLast { it <= pos }.coerceAtLeast(0)
+        }
+
+        // Scroll ONLY when paragraph/new line index changes
+        LaunchedEffect(activeParagraphIndex, speaking) {
+            if (speaking && paragraphOffsets.isNotEmpty() && text.isNotEmpty() && scrollState.maxValue > 0) {
+                val pStart = paragraphOffsets[activeParagraphIndex]
+                val progress = pStart.toFloat() / text.length.toFloat()
+                val targetScroll = (scrollState.maxValue * progress).toInt()
+                scrollState.animateScrollTo(
+                    value = targetScroll.coerceIn(0, scrollState.maxValue),
+                    animationSpec = tween(durationMillis = 600)
+                )
+            }
+        }
+
         Surface(
             modifier = Modifier.fillMaxSize().weight(1f),
             color = MaterialTheme.colorScheme.surfaceVariant,
             shape = MaterialTheme.shapes.medium
         ) {
-            Box(modifier = Modifier.fillMaxSize().padding(8.dp).verticalScroll(rememberScrollState())) {
-                val annotatedText = buildAnnotatedString {
-                    append(if (text.isEmpty() && !isLoading && errorMessage == null) "No content." else text)
-                    if (currentRange != null && currentRange.first >= 0 && currentRange.last <= length) {
-                        addStyle(SpanStyle(background = Color.Yellow, color = Color.Black), currentRange.first, currentRange.last)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(end = 10.dp)
+                        .verticalScroll(scrollState)
+                ) {
+                    val annotatedText = buildAnnotatedString {
+                        append(if (text.isEmpty() && !isLoading && errorMessage == null) "No content." else text)
+                        if (currentRange != null && currentRange.first >= 0 && currentRange.last <= length) {
+                            addStyle(
+                                SpanStyle(background = Color.Yellow, color = Color.Black),
+                                currentRange.first,
+                                currentRange.last
+                            )
+                        }
                     }
+                    Text(text = annotatedText, style = MaterialTheme.typography.bodyLarge)
                 }
-                Text(text = annotatedText)
+
+                VerticalScrollbar(
+                    scrollState = scrollState,
+                    modifier = Modifier.align(Alignment.CenterEnd)
+                )
             }
         }
     }
@@ -549,21 +729,141 @@ fun WebTextExtractorApp(
                 )
                 
                 Spacer(modifier = Modifier.height(16.dp))
+                
+                Button(
+                    onClick = { showVoiceDialog = true },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                ) {
+                    Icon(Icons.Default.Person, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Change Voice Type (Male / Female)")
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
                 Text("Voice Profile")
-                LazyColumn(modifier = Modifier.height(200.dp)) {
-                    val currentLocale = if (isEnglish) Locale.US else Locale.getDefault()
-                    val relevantVoices = voices.filter { it.locale.language == currentLocale.language }
+                LazyColumn(modifier = Modifier.height(180.dp)) {
+                    val englishVoices = voices.filter { 
+                        it.locale.language.equals("en", ignoreCase = true) || 
+                        it.locale.toString().startsWith("en", ignoreCase = true)
+                    }
                     
-                    items(relevantVoices) { voice ->
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                            RadioButton(selected = voice.name == selectedVoice, onClick = { onSettingsChange(voice.name, rate) })
-                            Text(voice.name.replace(voice.locale.toString() + "-", ""))
+                    items(englishVoices) { voice ->
+                        val country = voice.locale.displayCountry.ifBlank { voice.locale.country }
+                        val rawName = voice.name.replace("en-us-", "").replace("en-gb-", "").replace("x-", "")
+                        val labelText = if (country.isNotBlank()) "English ($country) - $rawName" else voice.name
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    onSettingsChange(voice.name, rate)
+                                    onVoicePreview(voice.name)
+                                }
+                                .padding(vertical = 4.dp)
+                        ) {
+                            RadioButton(
+                                selected = voice.name == selectedVoice,
+                                onClick = {
+                                    onSettingsChange(voice.name, rate)
+                                    onVoicePreview(voice.name)
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(labelText)
                         }
                     }
                 }
                 Spacer(modifier = Modifier.height(32.dp))
             }
         }
+    }
+
+    if (showVoiceDialog) {
+        AlertDialog(
+            onDismissRequest = { showVoiceDialog = false },
+            title = { Text("Select Voice Type") },
+            text = {
+                Column {
+                    Text("Select Voice Gender:", style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    
+                    val englishVoices = voices.filter { 
+                        it.locale.language.equals("en", ignoreCase = true) || 
+                        it.locale.toString().startsWith("en", ignoreCase = true)
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        listOf("Female", "Male").forEach { gender ->
+                            FilterChip(
+                                selected = selectedGenderFilter == gender,
+                                onClick = { 
+                                    selectedGenderFilter = gender 
+                                    val firstMatch = englishVoices.firstOrNull { getVoiceGenderLabel(it) == gender } ?: englishVoices.firstOrNull()
+                                    if (firstMatch != null) {
+                                        onSettingsChange(firstMatch.name, rate)
+                                        onVoicePreview(firstMatch.name)
+                                    }
+                                },
+                                label = { Text(gender) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("$selectedGenderFilter English Voices:", style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    var filteredVoices = englishVoices.filter { voice ->
+                        getVoiceGenderLabel(voice) == selectedGenderFilter
+                    }
+                    if (filteredVoices.isEmpty()) {
+                        filteredVoices = englishVoices
+                    }
+
+                    LazyColumn(modifier = Modifier.height(200.dp)) {
+                        items(filteredVoices) { voice ->
+                            val gender = getVoiceGenderLabel(voice)
+                            val country = voice.locale.displayCountry.ifBlank { voice.locale.country }
+                            val rawName = voice.name.replace("en-us-", "").replace("en-gb-", "").replace("x-", "")
+                            val displayName = if (country.isNotBlank()) "English ($country) - $rawName" else voice.name
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        onSettingsChange(voice.name, rate)
+                                        onVoicePreview(voice.name)
+                                    }
+                                    .padding(vertical = 4.dp)
+                            ) {
+                                RadioButton(
+                                    selected = voice.name == selectedVoice,
+                                    onClick = {
+                                        onSettingsChange(voice.name, rate)
+                                        onVoicePreview(voice.name)
+                                    }
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(displayName, style = MaterialTheme.typography.bodyMedium)
+                                    Text("Gender: $gender", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showVoiceDialog = false }) {
+                    Text("Apply")
+                }
+            }
+        )
     }
 
     if (isLoading) {
