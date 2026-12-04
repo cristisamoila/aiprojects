@@ -1,4 +1,4 @@
-package com.example.soundemoticongenerator
+package com.sammy.soundemoticon.generator
 
 import android.content.ContentValues
 import android.content.Intent
@@ -241,7 +241,7 @@ class VideoEmoticonActivity : AppCompatActivity() {
 
     private fun shareVideoFile(videoFile: File) {
         try {
-            val authority = "com.example.soundemoticongenerator.fileprovider"
+            val authority = "com.sammy.soundemoticon.generator.fileprovider"
             val videoContentUri = FileProvider.getUriForFile(this, authority, videoFile)
 
             val shareIntent = Intent(Intent.ACTION_SEND).apply {

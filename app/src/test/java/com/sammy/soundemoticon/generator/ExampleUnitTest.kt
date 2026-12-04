@@ -1,4 +1,4 @@
-package com.example.soundemoticongenerator
+package com.sammy.soundemoticon.generator
 
 import org.junit.Test
 

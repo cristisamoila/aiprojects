@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.soundemoticongenerator"
+    namespace = "com.sammy.soundemoticon.generator"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.soundemoticongenerator"
+        applicationId = "com.sammy.soundemoticon.generator"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

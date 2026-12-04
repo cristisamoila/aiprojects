@@ -39,7 +39,7 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.example.soundemoticongenerator.fileprovider"
+            android:authorities="com.sammy.soundemoticon.generator.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

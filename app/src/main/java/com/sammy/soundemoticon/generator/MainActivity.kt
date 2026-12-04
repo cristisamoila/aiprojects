@@ -1,4 +1,4 @@
-package com.example.soundemoticongenerator
+package com.sammy.soundemoticon.generator
 
 import android.Manifest
 import android.content.ClipData
@@ -171,7 +171,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun shareFiles(imageFile: File, soundFile: File) {
-        val authority = "com.example.soundemoticongenerator.fileprovider"
+        val authority = "com.sammy.soundemoticon.generator.fileprovider"
         val imageContentUri = FileProvider.getUriForFile(this, authority, imageFile)
         val soundContentUri = FileProvider.getUriForFile(this, authority, soundFile)
 

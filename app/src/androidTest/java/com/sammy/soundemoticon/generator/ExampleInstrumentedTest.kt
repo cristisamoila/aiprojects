@@ -1,4 +1,4 @@
-package com.example.soundemoticongenerator
+package com.sammy.soundemoticon.generator
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,6 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.example.soundemoticongenerator", appContext.packageName)
+        assertEquals("com.sammy.soundemoticon.generator", appContext.packageName)
     }
 }

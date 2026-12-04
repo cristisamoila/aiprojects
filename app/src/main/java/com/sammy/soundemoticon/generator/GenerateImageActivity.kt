@@ -1,4 +1,4 @@
-package com.example.soundemoticongenerator
+package com.sammy.soundemoticon.generator
 
 import android.content.ContentValues
 import android.content.Intent
@@ -341,7 +341,7 @@ class GenerateImageActivity : AppCompatActivity() {
                         }
                     }
 
-                    val authority = "com.example.soundemoticongenerator.fileprovider"
+                    val authority = "com.sammy.soundemoticon.generator.fileprovider"
                     FileProvider.getUriForFile(this@GenerateImageActivity, authority, localFile)
                 }
 
