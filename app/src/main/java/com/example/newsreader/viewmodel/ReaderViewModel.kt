@@ -1,14 +1,20 @@
 package com.example.newsreader.viewmodel
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.newsreader.data.local.AppDatabase
 import com.example.newsreader.data.local.BookmarkEntity
 import com.example.newsreader.util.summarizeArticle
+import com.google.mlkit.common.model.DownloadConditions
+import com.google.mlkit.nl.translate.TranslateLanguage
+import com.google.mlkit.nl.translate.Translation
+import com.google.mlkit.nl.translate.TranslatorOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
 
@@ -163,8 +169,30 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                 if (newText.isBlank()) {
                     _errorMessage.value = "No article text found on this web page."
                 } else {
-                    _fullTextBackup.value = newText
-                    _extractedText.value = newText
+                    val isRomanianDomain = url.contains(".ro") || url.contains("zf.ro") || url.contains("digi24.ro") || url.contains("hotnews.ro")
+                    var finalArticleText = newText
+
+                    // Auto-translate Romanian articles to English so they are read out loud in clear English
+                    if (isRomanianDomain) {
+                        try {
+                            val options = TranslatorOptions.Builder()
+                                .setSourceLanguage(TranslateLanguage.ROMANIAN)
+                                .setTargetLanguage(TranslateLanguage.ENGLISH)
+                                .build()
+                            val translator = Translation.getClient(options)
+                            translator.downloadModelIfNeeded(DownloadConditions.Builder().build()).await()
+                            val translated = translator.translate(newText).await()
+                            translator.close()
+                            if (translated.isNotBlank()) {
+                                finalArticleText = translated
+                            }
+                        } catch (e: Exception) {
+                            Log.e("Translation", "Auto translation to English failed", e)
+                        }
+                    }
+
+                    _fullTextBackup.value = finalArticleText
+                    _extractedText.value = finalArticleText
                 }
             } catch (e: org.jsoup.HttpStatusException) {
                 _errorMessage.value = when (e.statusCode) {

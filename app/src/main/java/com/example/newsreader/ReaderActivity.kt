@@ -177,7 +177,11 @@ class ReaderActivity : ComponentActivity() {
         ttsErrorMessage.value = null
         chunkOffsets.clear()
 
+        // Always use English for clear, natural speech output
         t.setLanguage(Locale.US)
+        t.voices?.find { it.locale.language == "en" }?.let { voice ->
+            try { t.voice = voice } catch (_: Exception) {}
+        }
         t.setSpeechRate(speechRate)
 
         val fullText = viewModel.extractedText.value
@@ -271,5 +275,23 @@ class ReaderActivity : ComponentActivity() {
         tts?.stop()
         tts?.shutdown()
         super.onDestroy()
+    }
+}
+
+fun detectLocaleFromUrl(url: String): Locale {
+    val cleanUrl = url.lowercase().trim()
+    val host = try {
+        val uri = Uri.parse(cleanUrl)
+        uri.host ?: cleanUrl
+    } catch (_: Exception) {
+        cleanUrl
+    }
+
+    return when {
+        host.endsWith(".ro") || host.contains(".ro/") || cleanUrl.contains(".ro/") -> Locale("ro", "RO")
+        host.endsWith(".uk") || host.contains(".co.uk") -> Locale.UK
+        host.endsWith(".ca") -> Locale.CANADA
+        host.endsWith(".au") -> Locale("en", "AU")
+        else -> Locale.US
     }
 }
