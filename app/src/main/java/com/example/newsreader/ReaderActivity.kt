@@ -5,9 +5,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
@@ -15,9 +15,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import com.example.newsreader.ui.ArticleReaderScreen
+import com.example.newsreader.viewmodel.ReaderViewModel
 import java.util.Locale
 
 class ReaderActivity : ComponentActivity() {
@@ -26,6 +29,8 @@ class ReaderActivity : ComponentActivity() {
         const val EXTRA_ARTICLE_URL = "extra_article_url"
     }
 
+    private val viewModel: ReaderViewModel by viewModels()
+
     private var tts: TextToSpeech? = null
     private val isTtsReady = mutableStateOf(false)
     private val isSpeaking = mutableStateOf(false)
@@ -33,9 +38,6 @@ class ReaderActivity : ComponentActivity() {
     private val ttsErrorMessage = mutableStateOf<String?>(null)
 
     private var speechRate = 0.9f
-
-    // Article State
-    private val extractedText = mutableStateOf("")
 
     // Track current reading position
     private val currentWordRange = mutableStateOf<IntRange?>(null)
@@ -46,6 +48,7 @@ class ReaderActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val articleUrl = intent.getStringExtra(EXTRA_ARTICLE_URL) ?: "https://www.bbc.com/news"
+        viewModel.loadArticle(articleUrl)
 
         initializeTts()
 
@@ -55,6 +58,9 @@ class ReaderActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
+                    val extractedText by viewModel.extractedText.collectAsState()
+                    val isBookmarked by viewModel.isBookmarked.collectAsState()
+
                     Box {
                         ArticleReaderScreen(
                             initialUrl = articleUrl,
@@ -62,13 +68,14 @@ class ReaderActivity : ComponentActivity() {
                             speaking = isSpeaking.value,
                             ttsError = ttsErrorMessage.value,
                             currentRange = currentWordRange.value,
-                            text = extractedText.value,
+                            text = extractedText,
+                            isBookmarked = isBookmarked,
+                            onToggleBookmark = { viewModel.toggleBookmark() },
                             onReadText = { speakText() },
                             onStopSpeaking = { stopSpeaking() },
-                            onTextExtracted = { newText ->
+                            onTextExtracted = { _ ->
                                 stopSpeaking()
                                 resetSpokenIndex()
-                                extractedText.value = newText
                             },
                             onNavigateBack = {
                                 finish()
@@ -173,7 +180,7 @@ class ReaderActivity : ComponentActivity() {
         t.setLanguage(Locale.US)
         t.setSpeechRate(speechRate)
 
-        val fullText = extractedText.value
+        val fullText = viewModel.extractedText.value
         val textToSpeak = if (lastSpokenIndex > 0 && lastSpokenIndex < fullText.length) {
             fullText.substring(lastSpokenIndex)
         } else {

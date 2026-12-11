@@ -32,7 +32,7 @@
         </activity>
 
         <activity
-            android:name=".ReaderActivity"
+            android:name="com.example.newsreader.ReaderActivity"
             android:exported="false"
             android:label="Article Reader"
             android:theme="@style/Theme.NewsReader" />

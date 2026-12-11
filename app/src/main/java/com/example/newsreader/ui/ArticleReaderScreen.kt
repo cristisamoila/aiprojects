@@ -9,6 +9,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -78,6 +80,8 @@ fun ArticleReaderScreen(
     ttsError: String?,
     currentRange: IntRange?,
     text: String,
+    isBookmarked: Boolean = false,
+    onToggleBookmark: () -> Unit = {},
     onReadText: () -> Unit,
     onStopSpeaking: () -> Unit,
     onTextExtracted: (String) -> Unit,
@@ -99,6 +103,15 @@ fun ArticleReaderScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back to Browser"
+                    )
+                }
+            },
+            actions = {
+                IconButton(onClick = onToggleBookmark) {
+                    Icon(
+                        imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                        contentDescription = "Bookmark Article",
+                        tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
             },
