@@ -12,6 +12,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -173,6 +174,35 @@ fun WebTextExtractorApp(
                 }
             )
         )
+
+        // Calculate word count & estimated reading time (~200 words per minute)
+        val wordCount = remember(text) {
+            if (text.isBlank()) 0 else text.split("\\s+".toRegex()).count { it.isNotBlank() }
+        }
+        val readingTimeMinutes = remember(wordCount) {
+            if (wordCount == 0) 0 else (wordCount / 200).coerceAtLeast(1)
+        }
+
+        if (text.isNotEmpty() && wordCount > 0 && !isLoading) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 2.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Timer,
+                    contentDescription = "Reading time",
+                    modifier = Modifier.size(14.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Estimated reading time: ~$readingTimeMinutes min ($wordCount words)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
 
